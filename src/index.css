@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-heading overflow-x-hidden;
+    background-color: #040914 !important;
+    color: #FAF8F5 !important;
+  }
+}
+
+@layer utilities {
+  .clip-text {
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .magnetic-button {
+    @apply relative overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:scale-[1.03];
+  }
+  
+  .magnetic-button::before {
+    content: "";
+    @apply absolute inset-0 bg-accent translate-y-[101%] transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] z-0;
+  }
+  
+  .magnetic-button:hover::before {
+    @apply translate-y-0;
+  }
+  
+  .magnetic-button > span {
+    @apply relative z-10 transition-colors duration-500;
+  }
+  
+  .magnetic-button:hover > span {
+    @apply text-primary;
+  }
+}
