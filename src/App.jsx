@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 // COMPONENTS
 // -------------------------------------------------------------
 
-const Navbar = () => {
+const Navbar = ({ onOpenModal }) => {
   const navRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -35,7 +35,10 @@ const Navbar = () => {
           <a href="#philosophy" className="hover:-translate-y-[1px] transition-transform opacity-80 hover:opacity-100">Philosophy</a>
           <a href="#protocol" className="hover:-translate-y-[1px] transition-transform opacity-80 hover:opacity-100">Protocol</a>
         </div>
-        <button className="magnetic-button bg-background text-primary px-8 py-4 rounded-full text-lg font-bold">
+        <button 
+          onClick={onOpenModal}
+          className="magnetic-button bg-background text-primary px-8 py-4 rounded-full text-lg font-bold"
+        >
           <span>Join Waitlist</span>
         </button>
       </nav>
@@ -43,7 +46,7 @@ const Navbar = () => {
   );
 };
 
-const Hero = () => {
+const Hero = ({ onOpenModal }) => {
   const container = useRef(null);
 
   useEffect(() => {
@@ -83,7 +86,10 @@ const Hero = () => {
           From fleeting moments to lasting memories — explore our work and reserve your shoot.
         </p>
         <div className="hero-elem">
-          <button className="magnetic-button bg-accent text-primary px-8 py-4 rounded-full text-lg font-bold flex items-center gap-3">
+          <button 
+            onClick={onOpenModal}
+            className="magnetic-button bg-accent text-primary px-8 py-4 rounded-full text-lg font-bold flex items-center gap-3"
+          >
             <span>Join the waitlist</span>
             <ArrowRight className="w-5 h-5 relative z-10" />
           </button>
@@ -101,15 +107,17 @@ const DiagnosticShuffler = () => {
     { id: 3, title: 'Timeless Aesthetic', desc: 'Skipping trends for enduring beauty.' },
   ]);
 
+  const handleInteraction = () => {
+    setCards(prev => {
+      const newArr = [...prev];
+      const last = newArr.pop();
+      newArr.unshift(last);
+      return newArr;
+    });
+  };
+
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCards(prev => {
-        const newArr = [...prev];
-        const last = newArr.pop();
-        newArr.unshift(last);
-        return newArr;
-      });
-    }, 3000);
+    const interval = setInterval(handleInteraction, 4000);
     return () => clearInterval(interval);
   }, []);
 
@@ -130,6 +138,16 @@ const DiagnosticShuffler = () => {
           <p className="text-sm opacity-70 text-background">{card.desc}</p>
         </div>
       ))}
+      
+      {/* Invisible interaction layer to catch clicks comfortably */}
+      <div 
+        className="absolute inset-0 z-50 cursor-pointer group"
+        onClick={handleInteraction}
+      >
+        <div className="absolute inset-x-0 bottom-[-20px] text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <span className="bg-primary/80 backdrop-blur text-accent text-xs font-data px-3 py-1 rounded-full border border-accent/20">Click to Recall</span>
+        </div>
+      </div>
     </div>
   );
 };
@@ -283,7 +301,7 @@ const Features = () => {
           <DiagnosticShuffler />
           <div>
             <h3 className="text-2xl font-bold mb-2">Timeless Nostalgia</h3>
-            <p className="text-slate-400 leading-relaxed">Images crafted to bring back the exact same emotions even 10 years from now.</p>
+            <p className="text-slate-400 leading-relaxed">Photographs crafted to bring back the exact same emotions even 10 years from now.</p>
           </div>
         </div>
 
@@ -463,14 +481,17 @@ const Protocol = () => {
   );
 };
 
-const GetStarted = () => {
+const GetStarted = ({ onOpenModal }) => {
   return (
     <section className="py-32 px-6 md:px-16 flex justify-center items-center relative overflow-hidden bg-primary">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent to-accent/5 pointer-events-none"></div>
       <div className="max-w-3xl w-full text-center relative z-10 border border-white/10 rounded-[3rem] p-12 md:p-24 bg-slate/50 backdrop-blur-md shadow-2xl">
         <h2 className="text-4xl md:text-6xl font-bold mb-6">Ready for your shoot?</h2>
         <p className="text-xl text-slate-400 mb-12">Join the waitlist to secure your session and craft memories that will endure a lifetime.</p>
-        <button className="magnetic-button bg-accent text-primary px-10 py-5 rounded-full text-xl font-bold inline-flex items-center gap-3">
+        <button 
+          onClick={onOpenModal}
+          className="magnetic-button bg-accent text-primary px-10 py-5 rounded-full text-xl font-bold inline-flex items-center gap-3"
+        >
           <span>Join the waitlist</span>
           <ArrowUpRight className="w-6 h-6 relative z-10" />
         </button>
@@ -516,16 +537,103 @@ const Footer = () => {
   );
 };
 
+// Waitlist Modal Component
+const WaitlistModal = ({ isOpen, onClose }) => {
+  const [status, setStatus] = useState('idle'); // idle, loading, success
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setStatus('loading');
+    
+    // Simulate network request
+    setTimeout(() => {
+      setStatus('success');
+      setTimeout(() => {
+        onClose();
+        setTimeout(() => setStatus('idle'), 500);
+      }, 3000);
+    }, 1500);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-primary/90 backdrop-blur-md cursor-pointer"
+        onClick={onClose}
+      ></div>
+      
+      {/* Modal Container */}
+      <div className="relative w-full max-w-md bg-slate text-background rounded-[2rem] p-8 border border-white/10 shadow-2xl scale-100 animate-[fadeInUp_0.3s_ease-out]">
+        <button 
+          onClick={onClose}
+          className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+        >✕</button>
+
+        {status === 'success' ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center animate-[fadeInUp_0.5s_ease-out]">
+            <CheckCircle2 className="w-16 h-16 text-accent mb-4 drop-shadow-[0_0_15px_rgba(201,168,76,0.5)]" />
+            <h3 className="text-2xl font-bold mb-2">Signal Received.</h3>
+            <p className="text-slate-400">You have secured your position in the queue. We will reach out shortly to craft your session.</p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <div>
+              <h3 className="text-2xl font-bold mb-2">Initialize Session</h3>
+              <p className="text-sm text-slate-400">Enter your core data to secure a position.</p>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-data text-accent tracking-widest uppercase mb-1">Identity [Name]</label>
+                <input required type="text" className="w-full bg-primary/50 border border-white/10 rounded-xl px-4 py-3 text-background placeholder-white/20 focus:outline-none focus:border-accent transition-colors" placeholder="John Doe" />
+              </div>
+              
+              <div>
+                <label className="block text-xs font-data text-accent tracking-widest uppercase mb-1">Signal [Email]</label>
+                <input required type="email" className="w-full bg-primary/50 border border-white/10 rounded-xl px-4 py-3 text-background placeholder-white/20 focus:outline-none focus:border-accent transition-colors" placeholder="john@example.com" />
+              </div>
+              
+              <div>
+                <label className="block text-xs font-data text-accent tracking-widest uppercase mb-1">Comlink [Phone]</label>
+                <input required type="tel" className="w-full bg-primary/50 border border-white/10 rounded-xl px-4 py-3 text-background placeholder-white/20 focus:outline-none focus:border-accent transition-colors" placeholder="+1 (555) 000-0000" />
+              </div>
+            </div>
+
+            <button 
+              type="submit" 
+              disabled={status === 'loading'}
+              className="w-full py-4 mt-2 rounded-xl bg-accent text-primary font-bold text-lg flex justify-center items-center hover:bg-accent/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {status === 'loading' ? (
+                <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+              ) : (
+                'Transmit Request'
+              )}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};
+
 function App() {
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
     <main className="bg-primary min-h-screen text-background antialiased font-heading selection:bg-accent selection:text-primary">
-      <Navbar />
-      <Hero />
+      <Navbar onOpenModal={() => setModalOpen(true)} />
+      <Hero onOpenModal={() => setModalOpen(true)} />
       <Features />
       <Philosophy />
       <Protocol />
-      <GetStarted />
+      <GetStarted onOpenModal={() => setModalOpen(true)} />
       <Footer />
+      
+      <WaitlistModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
     </main>
   );
 }
